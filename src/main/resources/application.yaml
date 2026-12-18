@@ -1,0 +1,17 @@
+spring:
+  application:
+    name: account-service
+  datasource:
+    url: 'jdbc:postgresql://127.0.0.1:${POSTGRES_PORT:5432}/${POSTGRES_DB:typo_bank}'
+    username: '${POSTGRES_USER:typo_bank}'
+    password: '${POSTGRES_PASSWORD:typo_bank_dev}'
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  mvc:
+    problemdetails:
+      enabled: true
+
+server:
+  port: 8081
