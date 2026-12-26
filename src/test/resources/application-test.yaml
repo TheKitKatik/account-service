@@ -1,3 +1,10 @@
 spring:
   config:
     import: classpath:testcontainers.yaml
+
+typobank:
+  kafka:
+    subscriptions:
+      enabled: false
+  outbox:
+    poll-delay: 24h

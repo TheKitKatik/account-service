@@ -13,6 +13,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -37,6 +38,9 @@ public class AccountControllerIT {
     @Autowired
     private MockMvc mockMvc;
 
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
     @BeforeEach
     void preRunTest(){
         repository.deleteAll();
@@ -58,5 +62,8 @@ public class AccountControllerIT {
         assertTrue(result.isPresent());
         assertEquals(request.fio(), result.get().getFio());
         assertEquals(request.balance(), result.get().getBalance());
+        assertEquals(Boolean.FALSE, jdbcTemplate.queryForObject(
+                "SELECT is_pushed FROM account_create_outbox WHERE account_id = ?",
+                Boolean.class, result.get().getId()));
     }
 }

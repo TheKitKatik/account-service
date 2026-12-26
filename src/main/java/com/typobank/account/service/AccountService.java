@@ -6,6 +6,7 @@ import com.typobank.account.entity.Account;
 import com.typobank.account.exception.AccountNotFoundException;
 import com.typobank.account.mapper.AccountMapper;
 import com.typobank.account.repository.AccountRepository;
+import com.typobank.account.repository.OutboxAccountCreateRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -19,6 +20,7 @@ import java.util.List;
 public class AccountService {
 
     private final AccountRepository repository;
+    private final OutboxAccountCreateRepository outboxRepository;
     private final AccountMapper mapper;
 
     public List<AccountResponse> list() {
@@ -34,7 +36,9 @@ public class AccountService {
     @Transactional
     public AccountResponse create(AccountRequest request) {
         Account account = new Account(request.fio(), request.balance(), request.status());
-        return mapper.toResponse(repository.save(account));
+        Account saved = repository.save(account);
+        outboxRepository.writeToOutbox(saved.getId());
+        return mapper.toResponse(saved);
     }
 
     @Transactional

@@ -7,6 +7,10 @@ typobank:
           topic: accounts.events.v1
           group-id: account-service
           handler: bonusEventHandler
+  outbox:
+    batch-size: 100
+    poll-delay: 1s
+    send-timeout-ms: 5000
 
 spring:
   application:
@@ -23,8 +27,10 @@ spring:
     problemdetails:
       enabled: true
   kafka:
-    bootstrap:
-
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      properties:
+        "[max.block.ms]": ${typobank.outbox.send-timeout-ms}
 
 server:
   port: 8081
